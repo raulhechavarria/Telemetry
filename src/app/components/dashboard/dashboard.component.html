@@ -1,0 +1,87 @@
+<div class="dashboard">
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__icon">◈</span>
+      <span class="topbar__title">TELEMETRY<span class="topbar__title--accent">OPS</span></span>
+    </div>
+    <div class="topbar__meta">
+      <span class="topbar__badge" *ngIf="alertCount() > 0">
+        ▲ {{ alertCount() }} ALERT{{ alertCount() > 1 ? 'S' : '' }}
+      </span>
+      <span class="topbar__updated" *ngIf="lastUpdated">
+        SYNC {{ lastUpdated | date:'HH:mm:ss' }}
+      </span>
+    </div>
+  </header>
+
+  <div class="loading" *ngIf="loading">
+    <div class="loading__spinner"></div>
+    <span>LOADING TELEMETRY…</span>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <section class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-card__label">DEVICES</div>
+        <div class="stat-card__value">{{ summaries.length }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__label">READINGS</div>
+        <div class="stat-card__value">{{ totalReadings() }}</div>
+      </div>
+      <div class="stat-card" [class.stat-card--alert]="alertCount() > 0"
+                             [class.stat-card--ok]="alertCount() === 0">
+        <div class="stat-card__label">ALERTS</div>
+        <div class="stat-card__value">{{ alertCount() }}</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel__header">
+        <h2 class="panel__title">CPU UTILIZATION — TIME SERIES</h2>
+      </div>
+      <div class="chart-wrapper">
+        <canvas #cpuChart></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel__header">
+        <h2 class="panel__title">DEVICE SUMMARY</h2>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>DEVICE</th>
+            <th>AVG CPU</th>
+            <th>UTILIZATION</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of summaries">
+            <td>
+              <span class="device-dot" [style.background]="deviceColor(s.deviceId)"></span>
+              <span class="device-id">{{ s.deviceId | uppercase }}</span>
+            </td>
+            <td class="mono">{{ s.avgCpuUsage | number:'1.1-1' }}%</td>
+            <td>
+              <div class="cpu-bar">
+                <div class="cpu-bar__fill"
+                     [style.width]="cpuBarWidth(s.avgCpuUsage)"
+                     [style.background]="cpuBarColor(s.avgCpuUsage)">
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge"
+                    [class]="'status-badge--' + statusClass(s.latestStatus)">
+                {{ s.latestStatus }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </ng-container>
+</div>
